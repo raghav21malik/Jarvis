@@ -16,7 +16,19 @@ try {
     if ((Start-Process $temp -ArgumentList '--check' -Wait -PassThru).ExitCode -ne 0) {
         throw "Check the site URLs, unique spoken names and international numbers in $config."
     }
-    Copy-Item -LiteralPath $temp -Destination $app -Force -ErrorAction Stop
+    $running = Get-Process -Name Jarvis -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $app }
+    foreach ($instance in $running) {
+        Write-Host 'Closing the installed Jarvis for this update...'
+        if (!$instance.HasExited) {
+            Stop-Process -InputObject $instance
+            if (!$instance.WaitForExit(10000)) { throw 'Exit Jarvis from the tray, then run Install.cmd again.' }
+        }
+    }
+    try {
+        Copy-Item -LiteralPath $temp -Destination $app -Force
+    } catch [System.IO.IOException] {
+        throw "Windows could not replace $app. Close any program using it and retry. $($_.Exception.Message)"
+    }
 } finally {
     if (Test-Path -LiteralPath $temp) { Remove-Item -LiteralPath $temp }
 }

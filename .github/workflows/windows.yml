@@ -12,6 +12,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build and check default configuration
         run: .\install.ps1 -NoStartup -NoLaunch
+      - name: Reinstall with the destination executable running
+        run: |
+          $app = Join-Path $env:LOCALAPPDATA 'JarvisWindows\Jarvis.exe'
+          Copy-Item "$env:SystemRoot\System32\ping.exe" $app -Force
+          $holder = Start-Process $app -ArgumentList '-t','127.0.0.1' -PassThru -WindowStyle Hidden
+          try {
+            if ($holder.HasExited) { throw 'Test process exited before reinstall' }
+            .\install.ps1 -NoStartup -NoLaunch
+            if (!$holder.HasExited) { throw 'Original process still running' }
+            if ((Start-Process $app -ArgumentList '--check' -Wait -PassThru).ExitCode -ne 0) { throw 'Updated executable failed validation' }
+          } finally {
+            if (!$holder.HasExited) { Stop-Process -InputObject $holder }
+          }
       - name: Check custom sites and contacts, and reject invalid input
         run: |
           $dir = Join-Path $env:LOCALAPPDATA 'JarvisWindows'

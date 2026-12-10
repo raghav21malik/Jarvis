@@ -43,7 +43,7 @@ Replace the example number with the contact's actual international number includ
 ## Daily use and maintenance
 
 - Right-click the tray icon for **Pause listening**, **Resume listening**, or **Exit**. Jarvis listens for its name while your Windows session is running and listening is enabled.
-- To update, exit Jarvis and rerun **Install.cmd** from the new source. To install without automatic startup, run `.\install.ps1 -NoStartup` in Windows PowerShell. Add `-NoLaunch` to build without starting the listener.
+- To update, rerun **Install.cmd** from the newly extracted source. The installer closes the running copy of Jarvis before replacing it and launches the updated app. To install without automatic startup, run `.\install.ps1 -NoStartup` in Windows PowerShell. Add `-NoLaunch` to build without starting the listener.
 - To uninstall, exit Jarvis, open `shell:startup` from **Win + R**, delete **Jarvis Voice Assistant**, and delete `%LOCALAPPDATA%\JarvisWindows`. Back up your configuration first if you want to keep it.
 
 ## Troubleshooting and verification
