@@ -37,3 +37,23 @@ jobs:
           Assert-Config '<jarvis><sites><site name="school" url="https://example.org/"/></sites><contacts><contact name="test" number="15550101234"/></contacts></jarvis>' 0
           Assert-Config '<jarvis><sites/><contacts><contact name="test" number="wrong"/></contacts></jarvis>' 1
           Assert-Config '<jarvis><sites><site name="bad" url="file:///c:/"/></sites><contacts/></jarvis>' 1
+      - name: Check command aliases and existing command priority
+        run: |
+          Add-Type -AssemblyName System.Xml.Linq
+          $app = Join-Path $env:LOCALAPPDATA 'JarvisWindows\Jarvis.exe'
+          $type = [Reflection.Assembly]::LoadFrom($app).GetType('Commands')
+          $xml = [System.Xml.Linq.XElement]::Parse('<jarvis><sites><site name="YouTube" url="https://example.org"/><site name="Chrome" url="https://example.org"/></sites><contacts><contact name="Mom" number="15550101234"/></contacts></jarvis>')
+          $constructor = $type.GetConstructors([Reflection.BindingFlags]'NonPublic,Instance')[0]
+          $commands = $constructor.Invoke([object[]](,$xml))
+          $routes = $type.GetField('Main', [Reflection.BindingFlags]'NonPublic,Instance').GetValue($commands)
+          $expected = @{
+            'launch Chrome' = 'open Chrome'
+            'start calculator' = 'open calculator'
+            'open YouTube' = 'open YouTube on Chrome'
+            'go to YouTube' = 'open YouTube on Chrome'
+            'open chat with Mom' = 'open Mom on WhatsApp'
+            'open Chrome' = 'open Chrome'
+          }
+          foreach ($phrase in $expected.Keys) {
+            if ($routes[$phrase] -ne $expected[$phrase]) { throw "Incorrect action for '$phrase'" }
+          }
