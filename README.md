@@ -7,7 +7,7 @@ Say **“Jarvis, open YouTube on Chrome”** to launch YouTube, or **“Jarvis, 
 1. On Windows 11, set your default microphone under **Settings → System → Sound → Input**. Under **Privacy & security → Microphone**, enable microphone access and access for desktop apps.
 2. Under **Time & language → Language & region**, open the language options for an English language and install **Speech** or **Basic speech recognition** if offered. The assistant needs an installed English desktop recognizer. Install Google Chrome for website commands and WhatsApp Desktop for chat commands. Open WhatsApp and link your account.
 3. Download this repository using **Code → Download ZIP**, extract it, and double-click **Install.cmd**. The installer uses Windows PowerShell 5.1 and the Windows .NET Framework compiler. It installs for your Windows account without administrator access. The launcher sets the execution policy for its own PowerShell process.
-4. Find Jarvis under the taskbar's hidden icons. Say **“Jarvis, open calculator.”** You can also say **“Jarvis”**, wait for **“Yes?”**, then say **“open calculator.”**
+4. Find Jarvis under the taskbar's hidden icons. Say **“Jarvis, open calculator.”** You can also say **“Jarvis”**, listen for the short Windows chime, then say **“open calculator.”**
 
 ## What you can say
 
@@ -21,7 +21,7 @@ Say **“Jarvis, open YouTube on Chrome”** to launch YouTube, or **“Jarvis, 
 | Jarvis, open that specific chat on WhatsApp | Asks “Which contact?” Answer with a configured name. |
 | Jarvis, open downloads / settings / calculator / notepad | Say one of these commands to open that Windows tool. |
 
-Answer after the prompt finishes. Follow-ups wait 12 seconds and also accept **“cancel.”** “That website” and “that specific chat” trigger a question. Jarvis uses your spoken alias to identify the destination. The current command set covers the table above. Chat shortcuts support individual phone-number conversations and leave composing and sending messages to you.
+For the quickest response, say the wake word and command together in one phrase. If you say “Jarvis” alone, the assistant is ready for your command as soon as the chime starts. For website and contact questions, answer after the spoken prompt finishes. Follow-ups wait 12 seconds and also accept **“cancel.”** “That website” and “that specific chat” trigger a question. Jarvis uses your spoken alias to identify the destination. The current command set covers the table above. Chat shortcuts support individual phone-number conversations and leave composing and sending messages to you.
 
 ## Add websites and chats
 

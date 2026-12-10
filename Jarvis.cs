@@ -82,6 +82,7 @@ internal sealed class Assistant : ApplicationContext
     readonly NotifyIcon tray = new NotifyIcon();
     readonly Control ui = new Control();
     readonly System.Windows.Forms.Timer timeout = new System.Windows.Forms.Timer { Interval = 12000 };
+    readonly Dictionary<Dictionary<string,string>, Grammar> replies = new Dictionary<Dictionary<string,string>, Grammar>();
     Grammar idle, active;
     Dictionary<string,string> answers;
     bool busy, paused, stopping;
@@ -97,8 +98,17 @@ internal sealed class Assistant : ApplicationContext
             .OrderByDescending(r => r.Culture.Equals(System.Globalization.CultureInfo.CurrentUICulture)).FirstOrDefault();
         if (info == null) throw new InvalidOperationException("Install an English speech recognition language in Windows Settings.");
         mic = new SpeechRecognitionEngine(info);
+        mic.EndSilenceTimeout = TimeSpan.FromMilliseconds(180);
+        mic.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(500);
         idle = Build(cmds.Main.Keys.Select(p => "Jarvis " + p).Concat(new[] {"Jarvis"}), info);
         mic.LoadGrammar(idle);
+        foreach (var choices in new[] { cmds.Main, cmds.Sites, cmds.Contacts }) {
+            if (choices.Count == 0) continue;
+            var grammar = Build(choices.Keys.Concat(new[] { "cancel" }), info);
+            grammar.Enabled = false;
+            mic.LoadGrammar(grammar);
+            replies.Add(choices, grammar);
+        }
         var handle = ui.Handle;
         mic.SpeechRecognized += (s,e) => {
             var r = e.Result;
@@ -128,16 +138,18 @@ internal sealed class Assistant : ApplicationContext
     bool exiting;
     void Reset() {
         timeout.Stop(); answers = null;
-        if (active != null) { mic.UnloadGrammar(active); active = null; }
+        if (active != null) { active.Enabled = false; active = null; }
         idle.Enabled = true;
     }
     void Ask(Dictionary<string,string> choices, string prompt) {
         Reset();
         if (choices.Count == 0) { Say("Add a name in the configuration and restart Jarvis."); return; }
-        Say(prompt);
-        active = Build(choices.Keys.Concat(new[] {"cancel"}), mic.RecognizerInfo);
-        mic.LoadGrammar(active); answers = choices; idle.Enabled = false;
+        // Finish audible questions before accepting contact or site aliases from the microphone.
+        if (prompt != null) Say(prompt);
+        active = replies[choices];
+        active.Enabled = true; answers = choices; idle.Enabled = false;
         timeout.Start();
+        if (prompt == null) System.Media.SystemSounds.Asterisk.Play();
     }
     void Say(string msg) {
         tray.ShowBalloonTip(2500, "Jarvis", msg, ToolTipIcon.Info);
@@ -152,7 +164,7 @@ internal sealed class Assistant : ApplicationContext
                 var current = answers; Reset();
                 if (!current.TryGetValue(phrase, out action)) return;
             } else {
-                if (phrase.Equals("Jarvis", StringComparison.OrdinalIgnoreCase)) { Ask(cmds.Main, "Yes?"); return; }
+                if (phrase.Equals("Jarvis", StringComparison.OrdinalIgnoreCase)) { Ask(cmds.Main, null); return; }
                 if (!phrase.StartsWith("Jarvis ", StringComparison.OrdinalIgnoreCase) || !cmds.Main.TryGetValue(phrase.Substring(7), out action)) return;
             }
             if (action == "@site") Ask(cmds.Sites, "Which website?");
