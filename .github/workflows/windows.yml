@@ -1,0 +1,26 @@
+name: Windows build and configuration checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and check default configuration
+        run: .\install.ps1 -NoStartup -NoLaunch
+      - name: Check custom sites and contacts, and reject invalid input
+        run: |
+          $dir = Join-Path $env:LOCALAPPDATA 'JarvisWindows'
+          $config = Join-Path $dir 'config.xml'
+          function Assert-Config([string]$xml, [int]$expected) {
+            Set-Content $config $xml
+            $result = Start-Process "$dir\Jarvis.exe" -ArgumentList '--check' -Wait -PassThru
+            if ($result.ExitCode -ne $expected) { throw "Unexpected configuration result $($result.ExitCode)" }
+          }
+          Assert-Config '<jarvis><sites><site name="school" url="https://example.org/"/></sites><contacts><contact name="test" number="15550101234"/></contacts></jarvis>' 0
+          Assert-Config '<jarvis><sites/><contacts><contact name="test" number="wrong"/></contacts></jarvis>' 1
+          Assert-Config '<jarvis><sites><site name="bad" url="file:///c:/"/></sites><contacts/></jarvis>' 1

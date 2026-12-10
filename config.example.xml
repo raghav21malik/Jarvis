@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<jarvis>
+  <sites>
+    <site name="YouTube" url="https://www.youtube.com/" />
+    <site name="GitHub" url="https://github.com/" />
+    <site name="Gmail" url="https://mail.google.com/" />
+  </sites>
+  <contacts>
+    <!-- Add a real number with country code, digits only:
+    <contact name="Mom" number="15550101234" />
+    -->
+  </contacts>
+</jarvis>
