@@ -34,6 +34,9 @@ internal sealed class Commands
         throw new InvalidOperationException("Install Google Chrome to use browser commands.");
     }
     void Register(string phrase, Action action) { Main.Add(phrase, phrase); Actions.Add(phrase, action); }
+    void Alias(string spoken, string action) {
+        if (!Main.ContainsKey(spoken)) Main.Add(spoken, action);
+    }
     internal Commands(XElement cfg) {
         Register("open Chrome", () => Launch(ChromePath()));
         Register("open WhatsApp", () => Launch("whatsapp://"));
@@ -64,6 +67,22 @@ internal sealed class Commands
             string phrase = "open " + name + " on WhatsApp";
             Register(phrase, () => Launch("whatsapp://send?phone=" + number));
             Contacts.Add(name, phrase);
+        }
+        foreach (var site in Sites) {
+            Alias("open " + site.Key, site.Value);
+            Alias("go to " + site.Key, site.Value);
+            Alias("open " + site.Key + " in Chrome", site.Value);
+        }
+        foreach (var contact in Contacts) {
+            Alias("open chat with " + contact.Key, contact.Value);
+            Alias("open WhatsApp chat with " + contact.Key, contact.Value);
+        }
+        Alias("open Google Chrome", "open Chrome");
+        foreach (var pair in Main.ToArray()) {
+            if (!pair.Key.StartsWith("open ", StringComparison.OrdinalIgnoreCase)) continue;
+            string target = pair.Key.Substring(5);
+            Alias("launch " + target, pair.Value);
+            Alias("start " + target, pair.Value);
         }
     }
     static string Name(XElement e) {
@@ -100,7 +119,13 @@ internal sealed class Assistant : ApplicationContext
         mic = new SpeechRecognitionEngine(info);
         mic.EndSilenceTimeout = TimeSpan.FromMilliseconds(180);
         mic.EndSilenceTimeoutAmbiguous = TimeSpan.FromMilliseconds(500);
-        idle = Build(cmds.Main.Keys.Select(p => "Jarvis " + p).Concat(new[] {"Jarvis"}), info);
+        var wake = new GrammarBuilder { Culture = info.Culture };
+        wake.Append(new Choices("Jarvis", "hey Jarvis"));
+        var request = new GrammarBuilder { Culture = info.Culture };
+        request.Append(new Choices("please", "can you"), 0, 1);
+        request.Append(new Choices(cmds.Main.Keys.ToArray()));
+        wake.Append(request, 0, 1);
+        idle = new Grammar(wake);
         mic.LoadGrammar(idle);
         foreach (var choices in new[] { cmds.Main, cmds.Sites, cmds.Contacts }) {
             if (choices.Count == 0) continue;
@@ -156,7 +181,7 @@ internal sealed class Assistant : ApplicationContext
         voice.Speak(msg);
     }
     void Hear(RecognitionResult r) {
-        if (exiting || paused || busy || r.Confidence < 0.68 || r.Grammar != (active ?? idle)) return;
+        if (exiting || paused || busy || r.Confidence < 0.58 || r.Grammar != (active ?? idle)) return;
         busy = true;
         try {
             string phrase = r.Text, action;
@@ -164,8 +189,13 @@ internal sealed class Assistant : ApplicationContext
                 var current = answers; Reset();
                 if (!current.TryGetValue(phrase, out action)) return;
             } else {
+                if (phrase.StartsWith("hey ", StringComparison.OrdinalIgnoreCase)) phrase = phrase.Substring(4);
                 if (phrase.Equals("Jarvis", StringComparison.OrdinalIgnoreCase)) { Ask(cmds.Main, null); return; }
-                if (!phrase.StartsWith("Jarvis ", StringComparison.OrdinalIgnoreCase) || !cmds.Main.TryGetValue(phrase.Substring(7), out action)) return;
+                if (!phrase.StartsWith("Jarvis ", StringComparison.OrdinalIgnoreCase)) return;
+                phrase = phrase.Substring(7);
+                if (phrase.StartsWith("please ", StringComparison.OrdinalIgnoreCase)) phrase = phrase.Substring(7);
+                else if (phrase.StartsWith("can you ", StringComparison.OrdinalIgnoreCase)) phrase = phrase.Substring(8);
+                if (!cmds.Main.TryGetValue(phrase, out action)) return;
             }
             if (action == "@site") Ask(cmds.Sites, "Which website?");
             else if (action == "@chat") Ask(cmds.Contacts, "Which contact?");

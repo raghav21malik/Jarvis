@@ -21,7 +21,7 @@ Say **“Jarvis, open YouTube on Chrome”** to launch YouTube, or **“Jarvis, 
 | Jarvis, open that specific chat on WhatsApp | Asks “Which contact?” Answer with a configured name. |
 | Jarvis, open downloads / settings / calculator / notepad | Say one of these commands to open that Windows tool. |
 
-For the quickest response, say the wake word and command together in one phrase. If you say “Jarvis” alone, the assistant is ready for your command as soon as the chime starts. For website and contact questions, answer after the spoken prompt finishes. Follow-ups wait 12 seconds and also accept **“cancel.”** “That website” and “that specific chat” trigger a question. Jarvis uses your spoken alias to identify the destination. The current command set covers the table above. Chat shortcuts support individual phone-number conversations and leave composing and sending messages to you.
+You can also say **“Hey Jarvis, launch Chrome”**, **“Jarvis, can you go to YouTube”**, or **“Jarvis, please open chat with Mom”** (after adding Mom). Website names work with “open” or “go to,” and app names work with “open,” “launch,” or “start.” For the quickest response, say the wake word and command together in one phrase. If you say “Jarvis” alone, the assistant is ready for your command as soon as the chime starts. For website and contact questions, answer after the spoken prompt finishes. Follow-ups wait 12 seconds and also accept **“cancel.”** “That website” and “that specific chat” trigger a question. Jarvis uses your spoken alias to identify the destination. The current command set covers the table above. Chat shortcuts support individual phone-number conversations and leave composing and sending messages to you.
 
 ## Add websites and chats
 
